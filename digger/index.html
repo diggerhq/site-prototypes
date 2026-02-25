@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digger — Infrastructure you forget about</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #fff;
+      color: #111;
+      font-family: 'Inter', -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection {
+      background: #111;
+      color: #fff;
+    }
+
+    /* ── NAV ── */
+    nav {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: 'Geist Mono', monospace;
+      font-size: 15px;
+      font-weight: 500;
+      color: #111;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+    }
+
+    .nav-link {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: #999;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .nav-link:hover {
+      color: #111;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 120px 40px 100px;
+      text-align: center;
+    }
+
+    .hero-name {
+      font-family: 'Geist Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #bbb;
+      margin-bottom: 32px;
+    }
+
+    .hero h1 {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(40px, 7vw, 80px);
+      line-height: 1.1;
+      letter-spacing: -2px;
+      max-width: 700px;
+      margin: 0 auto 36px;
+    }
+
+    .hero-sub {
+      font-family: 'Inter', sans-serif;
+      font-size: 18px;
+      line-height: 1.7;
+      color: #666;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* ── PROJECTS ── */
+    .projects-section {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 40px 120px;
+    }
+
+    .projects-label {
+      font-family: 'Geist Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #bbb;
+      margin-bottom: 32px;
+      text-align: center;
+    }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .project-card {
+      border: 1px solid #e8e8e8;
+      border-radius: 12px;
+      padding: 48px 40px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+      min-height: 320px;
+    }
+
+    .project-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: #111;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      z-index: 0;
+    }
+
+    .project-card:hover::before {
+      opacity: 1;
+    }
+
+    .project-card:hover {
+      border-color: #111;
+      color: #fff;
+    }
+
+    .project-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .project-mono {
+      font-family: 'Geist Mono', monospace;
+      font-size: 14px;
+      font-weight: 500;
+      color: #999;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .project-card:hover .project-mono {
+      color: #666;
+    }
+
+    .project-arrow {
+      font-size: 18px;
+      transition: transform 0.25s ease;
+      display: inline-block;
+    }
+
+    .project-card:hover .project-arrow {
+      transform: translateX(6px);
+    }
+
+    .project-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(28px, 3vw, 36px);
+      line-height: 1.2;
+      letter-spacing: -0.8px;
+      margin-bottom: 16px;
+      flex-grow: 0;
+    }
+
+    .project-desc {
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #888;
+      margin-top: auto;
+    }
+
+    .project-card:hover .project-desc {
+      color: #999;
+    }
+
+    /* ── ABOUT ── */
+    .about {
+      max-width: 580px;
+      margin: 0 auto;
+      padding: 80px 40px 120px;
+      text-align: center;
+    }
+
+    .about p {
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.8;
+      color: #888;
+      margin-bottom: 20px;
+    }
+
+    .about p:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .about em {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: 18px;
+      color: #111;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid #eee;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer span,
+    footer a {
+      font-family: 'Geist Mono', monospace;
+      font-size: 13px;
+      color: #bbb;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    footer a:hover {
+      color: #111;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    /* ── FADE ── */
+    .fade {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .fade.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* stagger hero children */
+    .hero .fade:nth-child(1) { transition-delay: 0s; }
+    .hero .fade:nth-child(2) { transition-delay: 0.1s; }
+    .hero .fade:nth-child(3) { transition-delay: 0.2s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 720px) {
+      nav { padding: 20px; }
+      .hero { padding: 80px 24px 60px; }
+      .projects-section { padding: 0 24px 80px; }
+      .project-grid { grid-template-columns: 1fr; }
+      .project-card { min-height: auto; padding: 32px 28px; }
+      .about { padding: 60px 24px 80px; }
+      footer { padding: 24px; flex-direction: column; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <span class="logo">digger</span>
+    <div class="nav-links">
+      <a href="https://github.com/diggerhq" class="nav-link">github</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <p class="hero-name fade">digger</p>
+    <h1 class="fade">Infrastructure you forget about.</h1>
+    <p class="hero-sub fade">
+      We build the infra so your agents can just run.
+    </p>
+  </section>
+
+  <section class="projects-section">
+    <p class="projects-label fade">what we've shipped</p>
+
+    <div class="project-grid">
+      <a href="https://opentaco.dev" class="project-card fade">
+        <div class="project-mono">
+          opentaco
+          <span class="project-arrow">&rarr;</span>
+        </div>
+        <div class="project-title">CI/CD orchestrator for Terraform</div>
+        <p class="project-desc">
+          Auto-plan on every PR. Apply on merge. Drift detection. State management with rollback. Runs in your CI, your secrets never leave your environment. 4.9k GitHub stars, 600+ orgs in production.
+        </p>
+      </a>
+
+      <a href="https://opencomputer.dev" class="project-card fade">
+        <div class="project-mono">
+          opencomputer
+          <span class="project-arrow">&rarr;</span>
+        </div>
+        <div class="project-title">Computers for AI agents</div>
+        <p class="project-desc">
+          Background infra to run your agents. Hibernate when idle, wake when needed. With auth, storage and deployment out of the box.
+        </p>
+      </a>
+    </div>
+  </section>
+
+  <section class="about fade">
+    <p>
+      We just build and ship. If agents need it, we're probably making it.
+    </p>
+  </section>
+
+  <footer>
+    <span>digger &copy; 2026</span>
+    <div class="footer-links">
+      <a href="https://github.com/diggerhq">github</a>
+    </div>
+  </footer>
+
+  <script>
+    const fades = document.querySelectorAll('.fade');
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) e.target.classList.add('in');
+      });
+    }, { threshold: 0.1 });
+    fades.forEach(el => obs.observe(el));
+  </script>
+
+</body>
+</html>

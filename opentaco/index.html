@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenTaco — CI/CD orchestrator for Terraform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #fff;
+      color: #111;
+      font-family: 'Inter', -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection {
+      background: #111;
+      color: #fff;
+    }
+
+    /* ── NAV ── */
+    nav {
+      padding: 24px 0;
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: 'Geist Mono', monospace;
+      font-size: 15px;
+      font-weight: 500;
+      color: #111;
+      letter-spacing: -0.3px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    .nav-link {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: #888;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .nav-link:hover {
+      color: #111;
+    }
+
+    /* ── MAIN ── */
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 80px 24px 120px;
+    }
+
+    /* ── HERO LINE ── */
+    .hero-line {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(42px, 6vw, 64px);
+      line-height: 1.15;
+      letter-spacing: -1.5px;
+      margin-bottom: 80px;
+      color: #111;
+    }
+
+    /* ── PROSE ── */
+    .prose {
+      margin-bottom: 56px;
+    }
+
+    .prose p {
+      font-family: 'Inter', sans-serif;
+      font-size: 17px;
+      line-height: 1.75;
+      color: #111;
+      margin-bottom: 28px;
+      letter-spacing: -0.1px;
+    }
+
+    .prose p:last-child {
+      margin-bottom: 0;
+    }
+
+    .prose p em {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: 19px;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      width: 48px;
+      height: 1px;
+      background: #ddd;
+      margin: 56px 0;
+    }
+
+    /* ── CALLOUT ── */
+    .callout {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(28px, 4vw, 38px);
+      line-height: 1.35;
+      letter-spacing: -0.8px;
+      color: #111;
+      margin: 64px 0;
+    }
+
+    /* ── FEATURE LIST ── */
+    .feature-list {
+      margin: 56px 0;
+      list-style: none;
+    }
+
+    .feature-list li {
+      padding: 20px 0;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      gap: 20px;
+      align-items: baseline;
+    }
+
+    .feature-list li:first-child {
+      border-top: 1px solid #eee;
+    }
+
+    .feature-label {
+      font-family: 'Geist Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      color: #111;
+      min-width: 160px;
+      flex-shrink: 0;
+    }
+
+    .feature-desc {
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      color: #666;
+    }
+
+    /* ── CODE BLOCK ── */
+    .code-block {
+      margin: 56px 0;
+      border: 1px solid #e8e8e8;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .code-bar {
+      background: #fafafa;
+      border-bottom: 1px solid #e8e8e8;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .code-bar span {
+      font-family: 'Geist Mono', monospace;
+      font-size: 12px;
+      color: #888;
+    }
+
+    .code-dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .code-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ddd;
+    }
+
+    .code-body {
+      padding: 24px;
+      background: #fff;
+      font-family: 'Geist Mono', monospace;
+      font-size: 13.5px;
+      line-height: 1.8;
+      color: #111;
+      overflow-x: auto;
+    }
+
+    .code-body .dim {
+      color: #aaa;
+    }
+
+    .code-body .comment {
+      color: #bbb;
+    }
+
+    /* ── CTA ── */
+    .cta-section {
+      margin-top: 80px;
+      padding-top: 56px;
+      border-top: 1px solid #e8e8e8;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 12px 28px;
+      border-radius: 6px;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+
+    .btn-dark {
+      background: #111;
+      color: #fff;
+      border: 1px solid #111;
+    }
+
+    .btn-dark:hover {
+      background: #333;
+    }
+
+    .btn-light {
+      background: #fff;
+      color: #111;
+      border: 1px solid #ddd;
+    }
+
+    .btn-light:hover {
+      border-color: #111;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 24px;
+      border-top: 1px solid #e8e8e8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer span {
+      font-family: 'Geist Mono', monospace;
+      font-size: 13px;
+      color: #aaa;
+    }
+
+    footer a {
+      font-family: 'Geist Mono', monospace;
+      font-size: 13px;
+      color: #aaa;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    footer a:hover {
+      color: #111;
+    }
+
+    /* ── FADE IN ── */
+    .fade {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .fade.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .fade:nth-child(2) { transition-delay: 0.08s; }
+    .fade:nth-child(3) { transition-delay: 0.16s; }
+    .fade:nth-child(4) { transition-delay: 0.24s; }
+    .fade:nth-child(5) { transition-delay: 0.32s; }
+    .fade:nth-child(6) { transition-delay: 0.40s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      main { padding: 48px 20px 80px; }
+      nav { padding: 20px; max-width: 100%; }
+      footer { padding: 32px 20px; }
+      .feature-list li { flex-direction: column; gap: 4px; }
+      .feature-label { min-width: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <span class="logo">opentaco</span>
+    <div class="nav-links">
+      <a href="https://docs.opentaco.dev" class="nav-link">docs</a>
+      <a href="https://github.com/diggerhq/digger" class="nav-link">github</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <h1 class="hero-line fade">Terraform automation that feels invisible.</h1>
+
+    <div class="callout fade">OpenTaco is a CI/CD orchestrator purpose-built for Terraform.</div>
+
+    <div class="divider fade"></div>
+
+    <div class="prose fade">
+      <p>
+        Raise a PR and OpenTaco runs <em>terraform plan</em> automatically, posting the output as a comment. Approve and merge, it applies. State is versioned with rollback built in. Drift is detected on a schedule and filed as issues in GitHub.
+      </p>
+      <p>
+        Terraform runs natively in your CI. Your cloud credentials never leave your environment. No third-party compute, no secrets shared with a SaaS.
+      </p>
+    </div>
+
+    <ul class="feature-list fade">
+      <li>
+        <span class="feature-label">PR Automation</span>
+        <span class="feature-desc">Auto-plan on PR, apply on merge. PR-level locking prevents conflicts. Configurable approval gates.</span>
+      </li>
+      <li>
+        <span class="feature-label">State Management</span>
+        <span class="feature-desc">Versioned state with RBAC, cross-account support, and one-click rollback.</span>
+      </li>
+      <li>
+        <span class="feature-label">Drift Detection</span>
+        <span class="feature-desc">Scheduled scans detect infrastructure drift. Auto-creates issues in GitHub, Jira, Linear, or Slack.</span>
+      </li>
+      <li>
+        <span class="feature-label">Remote Runs</span>
+        <span class="feature-desc">Execute Terraform commands remotely via TFE protocol. Logs stream back to your terminal or CI.</span>
+      </li>
+      <li>
+        <span class="feature-label">Self-Hosted</span>
+        <span class="feature-desc">Run it on your infra. Open source. No vendor lock-in. Your secrets stay yours.</span>
+      </li>
+    </ul>
+
+    <div class="divider fade"></div>
+
+    <div class="prose fade">
+      <p>
+        Most teams don't need Terraform Cloud. They need their existing CI to understand Terraform, to know what a plan is, what a state lock means, when to apply, and when to wait.
+      </p>
+      <p>
+        OpenTaco gives your CI that understanding.
+      </p>
+    </div>
+
+    <div class="logos fade" style="margin:56px 0;text-align:center;">
+      <p style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#bbb;margin-bottom:24px;">trusted by</p>
+      <p style="font-family:'Inter',sans-serif;font-size:15px;color:#999;line-height:2;">
+        Uber &nbsp;&middot;&nbsp; Decathlon &nbsp;&middot;&nbsp; Hard Rock &nbsp;&middot;&nbsp; Tigris &nbsp;&middot;&nbsp; HP Enterprise &nbsp;&middot;&nbsp; Checkatrade &nbsp;&middot;&nbsp; URBN
+      </p>
+    </div>
+
+    <div class="divider fade"></div>
+
+    <div class="fade" style="margin:56px 0;">
+      <img src="architecture.png" alt="OpenTaco architecture diagram" style="width:100%;border-radius:8px;border:1px solid #e8e8e8;">
+    </div>
+
+    <div class="callout fade">Your CI already runs your code. Let it run your infrastructure too.</div>
+
+    <div class="cta-section fade">
+      <div class="cta-row">
+        <a href="https://docs.opentaco.dev" class="btn btn-dark">Get started</a>
+        <a href="https://github.com/diggerhq/digger" class="btn btn-light">View on GitHub</a>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <span>opentaco</span>
+    <div>
+      <a href="https://docs.opentaco.dev">docs</a>
+      &nbsp;&nbsp;
+      <a href="https://github.com/diggerhq/digger">github</a>
+    </div>
+  </footer>
+
+  <script>
+    const fades = document.querySelectorAll('.fade');
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) e.target.classList.add('in');
+      });
+    }, { threshold: 0.1 });
+    fades.forEach(el => obs.observe(el));
+  </script>
+
+</body>
+</html>
